@@ -9,7 +9,9 @@ import {
   eliminaSponsorR,
   type SponsorInput,
 } from "../actions";
-import { TIPI_SPONSOR } from "../constants";
+import { COME_SI_FA, TIPI_SPONSOR } from "../constants";
+import { Panoramica } from "../../_components/Panoramica";
+import { formatDateIT, formatMoney } from "@/lib/format";
 
 const INPUT_CLASS =
   "w-full px-3 py-2 border border-neutral-300 rounded-lg text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-amber-500";
@@ -23,7 +25,27 @@ export type SponsorEdit = {
   telefono: string | null;
   sito_web: string | null;
   note: string | null;
+  email: string | null;
+  descrizione: string | null;
+  importo_max: number | null;
+  importo_nota: string | null;
+  scadenza: string | null;
+  scadenza_nota: string | null;
+  come_si_fa: string | null;
+  requisiti: string | null;
+  link_info: string | null;
+  info_aggiornate_il: string | null;
 };
+
+function numOrNull(v: FormDataEntryValue | null): number | null {
+  if (typeof v !== "string" || v.trim() === "") return null;
+  const n = Number(v.replace(/['\s]/g, "").replace(",", "."));
+  return Number.isFinite(n) ? n : null;
+}
+
+function str(fd: FormData, k: string): string | null {
+  return (fd.get(k) as string) || null;
+}
 
 type Mode = { kind: "add" } | { kind: "edit"; sponsor: SponsorEdit };
 
@@ -37,6 +59,7 @@ export function SponsorModal({ mode, onClose }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [tipo, setTipo] = useState<string>("");
+  const [comeSiFa, setComeSiFa] = useState<string>("");
 
   useEffect(() => {
     const dlg = dialogRef.current;
@@ -44,6 +67,7 @@ export function SponsorModal({ mode, onClose }: Props) {
     if (mode) {
       setError(null);
       setTipo(mode.kind === "edit" ? mode.sponsor.tipo : "");
+      setComeSiFa(mode.kind === "edit" ? (mode.sponsor.come_si_fa ?? "") : "");
       if (!dlg.open) dlg.showModal();
     } else if (dlg.open) {
       dlg.close();
@@ -67,6 +91,15 @@ export function SponsorModal({ mode, onClose }: Props) {
       telefono: (fd.get("telefono") as string) || null,
       sito_web: (fd.get("sito_web") as string) || null,
       note: (fd.get("note") as string) || null,
+      email: str(fd, "email"),
+      descrizione: str(fd, "descrizione"),
+      importo_max: numOrNull(fd.get("importo_max")),
+      importo_nota: str(fd, "importo_nota"),
+      scadenza: str(fd, "scadenza"),
+      scadenza_nota: str(fd, "scadenza_nota"),
+      come_si_fa: comeSiFa || null,
+      requisiti: str(fd, "requisiti"),
+      link_info: str(fd, "link_info"),
     };
     startTransition(async () => {
       const res =
@@ -96,7 +129,7 @@ export function SponsorModal({ mode, onClose }: Props) {
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 md:left-[calc(50%+7.5rem)] m-0 rounded-3xl p-0 backdrop:bg-black/40 w-[calc(100vw-2rem)] max-w-sm max-h-[90vh]"
+      className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 md:left-[calc(50%+7.5rem)] m-0 rounded-3xl p-0 backdrop:bg-black/40 w-[calc(100vw-2rem)] max-w-xl max-h-[90vh]"
     >
       <div className="bg-white rounded-3xl p-6 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-5">
@@ -117,6 +150,33 @@ export function SponsorModal({ mode, onClose }: Props) {
           <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2 mb-4">
             {error}
           </p>
+        )}
+
+        {s && (
+          <Panoramica
+            descrizione={s.descrizione}
+            link={s.link_info || s.sito_web}
+            testoLink={s.link_info ? "Apri il bando / come candidarsi" : "Apri il sito"}
+            cifre={[
+              {
+                label: "Fino a",
+                valore:
+                  s.importo_max != null
+                    ? formatMoney(Number(s.importo_max)) + (s.importo_nota ? ` · ${s.importo_nota}` : "")
+                    : s.importo_nota,
+              },
+              {
+                label: "Scadenza",
+                valore: s.scadenza
+                  ? formatDateIT(s.scadenza) + (s.scadenza_nota ? ` · ${s.scadenza_nota}` : "")
+                  : s.scadenza_nota,
+              },
+              { label: "Come si fa", valore: s.come_si_fa },
+              { label: "Email", valore: s.email },
+            ]}
+            note={[{ label: "Requisiti", testo: s.requisiti }]}
+            aggiornateIl={s.info_aggiornate_il ? formatDateIT(s.info_aggiornate_il) : null}
+          />
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -142,6 +202,94 @@ export function SponsorModal({ mode, onClose }: Props) {
                   : []),
                 ...TIPI_SPONSOR.map((t) => ({ value: t, label: t })),
               ]}
+            />
+          </Field>
+
+          <Field label="In breve (una frase: cos'è e cosa sostiene)">
+            <textarea
+              name="descrizione"
+              rows={2}
+              defaultValue={s?.descrizione ?? ""}
+              className={INPUT_CLASS}
+            />
+          </Field>
+
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Cifra massima (CHF)">
+              <input
+                type="text"
+                inputMode="decimal"
+                name="importo_max"
+                defaultValue={s?.importo_max ?? ""}
+                className={INPUT_CLASS}
+                placeholder="es. 50000"
+              />
+            </Field>
+            <Field label="Nota sulla cifra">
+              <input
+                type="text"
+                name="importo_nota"
+                defaultValue={s?.importo_nota ?? ""}
+                className={INPUT_CLASS}
+                placeholder="es. max 35% dei costi"
+              />
+            </Field>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Prossima scadenza">
+              <input
+                type="date"
+                name="scadenza"
+                defaultValue={s?.scadenza ?? ""}
+                className={INPUT_CLASS}
+              />
+            </Field>
+            <Field label="Nota sulla scadenza">
+              <input
+                type="text"
+                name="scadenza_nota"
+                defaultValue={s?.scadenza_nota ?? ""}
+                className={INPUT_CLASS}
+                placeholder="es. in ogni momento"
+              />
+            </Field>
+          </div>
+
+          <Field label="Come si fa">
+            <Select
+              value={comeSiFa}
+              onChange={setComeSiFa}
+              placeholder="— Non so —"
+              options={COME_SI_FA.map((t) => ({ value: t, label: t }))}
+            />
+          </Field>
+
+          <Field label="Link al bando / come candidarsi">
+            <input
+              type="text"
+              name="link_info"
+              defaultValue={s?.link_info ?? ""}
+              className={INPUT_CLASS}
+              placeholder="https://…"
+            />
+          </Field>
+
+          <Field label="Requisiti principali">
+            <textarea
+              name="requisiti"
+              rows={2}
+              defaultValue={s?.requisiti ?? ""}
+              className={INPUT_CLASS}
+            />
+          </Field>
+
+          <Field label="Email">
+            <input
+              type="email"
+              name="email"
+              defaultValue={s?.email ?? ""}
+              className={INPUT_CLASS}
             />
           </Field>
 

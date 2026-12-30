@@ -68,6 +68,52 @@ export function LocationsClient({ rows }: Props) {
         </button>
       </div>
 
+      {contattati.length > 0 && (
+      <section className="space-y-3 pt-2">
+        <h3 className="text-xl font-semibold text-neutral-900">
+          Contattate{" "}
+          <span className="text-base font-normal text-neutral-600">({contattati.length})</span>
+        </h3>
+        <FiltroEsiti valore={esito} onChange={setEsito} conteggi={conteggi} />
+        {contattatiVisti.length === 0 ? (
+          <div className="rounded-3xl bg-white p-6 text-center">
+            <p className="text-neutral-600">
+Nessuna in questo gruppo.
+            </p>
+          </div>
+        ) : (
+          <div className="bg-white rounded-3xl overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="border-b border-neutral-200">
+                <tr>
+                  <Th align="left">Nome</Th>
+                  <Th align="left">Città</Th>
+                  <Th align="left">Esito</Th>
+                </tr>
+              </thead>
+              <tbody>
+                {contattatiVisti.map((r) => (
+                  <tr
+                    key={r.id}
+                    onClick={() => setModal({ kind: "edit", location: r })}
+                    className="border-b border-neutral-100 last:border-b-0 hover:bg-neutral-50 cursor-pointer"
+                  >
+                    <td className="px-4 py-3"><NomeConFrase r={r} /></td>
+                    <td className="px-4 py-3 text-neutral-700">
+                      {STATO_EMOJI[r.stato || "Svizzera"] ?? "📍"} {r.citta}
+                    </td>
+                    <td className="px-4 py-3">
+                      <EsitoContatto tabella="locations" id={r.id} info={r} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+      )}
+
       <h3 className="text-xl font-semibold text-neutral-900 pt-2">
         Da contattare{" "}
         <span className="text-base font-normal text-neutral-600">({daContattare.length})</span>
@@ -103,54 +149,19 @@ export function LocationsClient({ rows }: Props) {
         </div>
       )}
 
-      <section className="space-y-3 pt-4">
-        <h3 className="text-xl font-semibold text-neutral-900">
-          Contattate{" "}
-          <span className="text-base font-normal text-neutral-600">({contattati.length})</span>
-        </h3>
-        <FiltroEsiti valore={esito} onChange={setEsito} conteggi={conteggi} />
-        {contattatiVisti.length === 0 ? (
-          <div className="rounded-3xl bg-white p-6 text-center">
-            <p className="text-neutral-600">
-              {contattati.length === 0
-                ? "Ancora nessuna. Quando scrivete a una location premete \"Contattato\" nella lista sopra."
-                : "Nessuna in questo gruppo."}
-            </p>
-          </div>
-        ) : (
-          <div className="bg-white rounded-3xl overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="border-b border-neutral-200">
-                <tr>
-                  <Th align="left">Nome</Th>
-                  <Th align="left">Città</Th>
-                  <Th align="left">Esito</Th>
-                </tr>
-              </thead>
-              <tbody>
-                {contattatiVisti.map((r) => (
-                  <tr
-                    key={r.id}
-                    onClick={() => setModal({ kind: "edit", location: r })}
-                    className="border-b border-neutral-100 last:border-b-0 hover:bg-neutral-50 cursor-pointer"
-                  >
-                    <td className="px-4 py-3 text-neutral-900 font-medium">{r.nome}</td>
-                    <td className="px-4 py-3 text-neutral-700">
-                      {STATO_EMOJI[r.stato || "Svizzera"] ?? "📍"} {r.citta}
-                    </td>
-                    <td className="px-4 py-3">
-                      <EsitoContatto tabella="locations" id={r.id} info={r} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
-
       <LocationModal mode={modal} onClose={() => setModal(null)} />
     </>
+  );
+}
+
+function NomeConFrase({ r }: { r: LocationRow }) {
+  return (
+    <div className="min-w-[14rem] max-w-md">
+      <div className="text-neutral-900 font-medium">{r.nome}</div>
+      {r.descrizione && (
+        <div className="text-xs text-neutral-700 mt-0.5 line-clamp-2">{r.descrizione}</div>
+      )}
+    </div>
   );
 }
 
@@ -166,14 +177,12 @@ function LocationsTable({
       <table className="w-full text-sm">
         <thead className="border-b border-neutral-200">
           <tr>
-            <Th align="left">Nome</Th>
+            <Th align="left">Location</Th>
+            <Th align="left">Tipo</Th>
             <Th align="left">Città</Th>
-            <Th align="left">Indirizzo</Th>
             <Th align="right">Capienza</Th>
             <Th align="right">Costo</Th>
-            <Th align="left">Referente</Th>
             <Th align="left">Link</Th>
-            <Th align="left">Proposto da</Th>
             <Th align="left">Stato</Th>
           </tr>
         </thead>
@@ -182,15 +191,13 @@ function LocationsTable({
             <tr
               key={r.id}
               onClick={() => onRowClick(r)}
-              className="border-b border-neutral-100 last:border-b-0 hover:bg-neutral-50 cursor-pointer"
+              className="border-b border-neutral-100 last:border-b-0 hover:bg-neutral-50 cursor-pointer align-top"
             >
-              <td className="px-4 py-3 text-neutral-900 font-medium">
-                {r.nome}
+              <td className="px-4 py-3">
+                <NomeConFrase r={r} />
               </td>
+              <td className="px-4 py-3 text-neutral-700">{r.tipo_luogo ?? "—"}</td>
               <td className="px-4 py-3 text-neutral-700">{r.citta}</td>
-              <td className="px-4 py-3 text-neutral-700">
-                {r.indirizzo ?? "—"}
-              </td>
               <td className="px-4 py-3 text-neutral-700 text-right">
                 {r.capienza ?? "—"}
               </td>
@@ -198,9 +205,6 @@ function LocationsTable({
                 {r.costo_tipico != null
                   ? formatMoney(Number(r.costo_tipico))
                   : "—"}
-              </td>
-              <td className="px-4 py-3 text-neutral-700">
-                {r.contatti_referente ?? "—"}
               </td>
               <td className="px-4 py-3">
                 {r.link ? (
@@ -216,9 +220,6 @@ function LocationsTable({
                 ) : (
                   <span className="text-neutral-500">—</span>
                 )}
-              </td>
-              <td className="px-4 py-3 text-neutral-700">
-                {r.creatoDaNome ?? "—"}
               </td>
               <td className="px-4 py-3">
                 <TastoContattato tabella="locations" id={r.id} />

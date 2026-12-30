@@ -10,6 +10,8 @@ import {
   eliminaLocationR,
   type LocationInput,
 } from "../actions";
+import { Panoramica } from "../../_components/Panoramica";
+import { formatDateIT, formatMoney } from "@/lib/format";
 
 const INPUT_CLASS =
   "w-full px-3 py-2 border border-neutral-300 rounded-lg text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-amber-500";
@@ -25,6 +27,10 @@ export type LocationEdit = {
   costo_tipico: number | null;
   link: string | null;
   note: string | null;
+  email: string | null;
+  descrizione: string | null;
+  tipo_luogo: string | null;
+  info_aggiornate_il: string | null;
 };
 
 type Mode = { kind: "add" } | { kind: "edit"; location: LocationEdit };
@@ -84,6 +90,9 @@ export function LocationModal({ mode, onClose }: Props) {
       costo_tipico: parseOptionalNumber(fd.get("costo_tipico")),
       link: (fd.get("link") as string) || null,
       note: (fd.get("note") as string) || null,
+      email: (fd.get("email") as string) || null,
+      descrizione: (fd.get("descrizione") as string) || null,
+      tipo_luogo: (fd.get("tipo_luogo") as string) || null,
     };
     startTransition(async () => {
       const res =
@@ -114,7 +123,7 @@ export function LocationModal({ mode, onClose }: Props) {
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 md:left-[calc(50%+7.5rem)] m-0 rounded-3xl p-0 backdrop:bg-black/40 w-[calc(100vw-2rem)] max-w-md max-h-[90vh]"
+      className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 md:left-[calc(50%+7.5rem)] m-0 rounded-3xl p-0 backdrop:bg-black/40 w-[calc(100vw-2rem)] max-w-xl max-h-[90vh]"
     >
       <div className="bg-white rounded-3xl p-6 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-5">
@@ -137,6 +146,23 @@ export function LocationModal({ mode, onClose }: Props) {
           </p>
         )}
 
+        {l && (
+          <Panoramica
+            descrizione={l.descrizione}
+            link={l.link}
+            testoLink="Apri il link"
+            cifre={[
+              { label: "Tipo di luogo", valore: l.tipo_luogo },
+              { label: "Dove", valore: [l.citta, l.stato].filter(Boolean).join(", ") },
+              { label: "Capienza", valore: l.capienza != null ? `circa ${l.capienza} persone` : null },
+              { label: "Costo", valore: l.costo_tipico != null ? formatMoney(Number(l.costo_tipico)) : null },
+              { label: "Referente", valore: l.contatti_referente },
+              { label: "Email", valore: l.email },
+            ]}
+            aggiornateIl={l.info_aggiornate_il ? formatDateIT(l.info_aggiornate_il) : null}
+          />
+        )}
+
         <form onSubmit={handleSubmit} className="space-y-4">
           <Field label="Nome" required>
             <input
@@ -145,6 +171,25 @@ export function LocationModal({ mode, onClose }: Props) {
               required
               defaultValue={l?.nome ?? ""}
               className={INPUT_CLASS}
+            />
+          </Field>
+
+          <Field label="In breve (una frase: cos'è e perché ci interessa)">
+            <textarea
+              name="descrizione"
+              rows={2}
+              defaultValue={l?.descrizione ?? ""}
+              className={INPUT_CLASS}
+            />
+          </Field>
+
+          <Field label="Tipo di luogo">
+            <input
+              type="text"
+              name="tipo_luogo"
+              defaultValue={l?.tipo_luogo ?? ""}
+              className={INPUT_CLASS}
+              placeholder="es. ex fabbrica, castello, cava, all'aperto"
             />
           </Field>
 
@@ -223,6 +268,15 @@ export function LocationModal({ mode, onClose }: Props) {
               defaultValue={l?.link ?? ""}
               className={INPUT_CLASS}
               placeholder="https://…"
+            />
+          </Field>
+
+          <Field label="Email">
+            <input
+              type="email"
+              name="email"
+              defaultValue={l?.email ?? ""}
+              className={INPUT_CLASS}
             />
           </Field>
 

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireCurrentIdentity } from "@/lib/auth/identity";
 import { createServerClient } from "@/lib/supabase/server";
-import { TIPI_SPONSOR } from "./constants";
+import { COME_SI_FA, TIPI_SPONSOR } from "./constants";
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
@@ -15,7 +15,30 @@ export type SponsorInput = {
   telefono: string | null;
   sito_web: string | null;
   note: string | null;
+  email: string | null;
+  descrizione: string | null;
+  importo_max: number | null;
+  importo_nota: string | null;
+  scadenza: string | null;
+  scadenza_nota: string | null;
+  come_si_fa: string | null;
+  requisiti: string | null;
+  link_info: string | null;
 };
+
+function campiExtra(input: SponsorInput) {
+  return {
+    email: trimOrNull(input.email),
+    descrizione: trimOrNull(input.descrizione),
+    importo_max: input.importo_max,
+    importo_nota: trimOrNull(input.importo_nota),
+    scadenza: trimOrNull(input.scadenza),
+    scadenza_nota: trimOrNull(input.scadenza_nota),
+    come_si_fa: trimOrNull(input.come_si_fa),
+    requisiti: trimOrNull(input.requisiti),
+    link_info: trimOrNull(input.link_info),
+  };
+}
 
 function trimOrNull(v: string | null): string | null {
   if (!v) return null;
@@ -28,6 +51,12 @@ function validate(input: SponsorInput): string | null {
     return "Il nome dello sponsor è obbligatorio.";
   if (!(TIPI_SPONSOR as readonly string[]).includes(input.tipo))
     return "Tipo non valido.";
+  if (input.come_si_fa && !(COME_SI_FA as readonly string[]).includes(input.come_si_fa))
+    return "\"Come si fa\" non valido.";
+  if (input.importo_max != null && (!Number.isFinite(input.importo_max) || input.importo_max < 0))
+    return "La cifra massima non è valida.";
+  if (input.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email.trim()))
+    return "L'email non è valida.";
   return null;
 }
 
@@ -47,6 +76,7 @@ export async function creaSponsorR(
     telefono: trimOrNull(input.telefono),
     sito_web: trimOrNull(input.sito_web),
     note: trimOrNull(input.note),
+    ...campiExtra(input),
     creato_da_id: me.id,
   });
 
@@ -79,6 +109,7 @@ export async function aggiornaSponsorR(
       telefono: trimOrNull(input.telefono),
       sito_web: trimOrNull(input.sito_web),
       note: trimOrNull(input.note),
+      ...campiExtra(input),
     })
     .eq("id", id);
 

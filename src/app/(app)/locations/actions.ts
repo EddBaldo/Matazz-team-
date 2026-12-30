@@ -17,6 +17,9 @@ export type LocationInput = {
   costo_tipico: number | null;
   link: string | null;
   note: string | null;
+  email?: string | null;
+  descrizione?: string | null;
+  tipo_luogo?: string | null;
 };
 
 function trimOrNull(v: string | null): string | null {
@@ -29,6 +32,8 @@ function validate(input: LocationInput): string | null {
   if (input.nome.trim().length === 0) return "Il nome è obbligatorio.";
   if (input.citta.trim().length === 0) return "La città è obbligatoria.";
   if (input.stato.trim().length === 0) return "Lo stato è obbligatorio.";
+  if (input.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email.trim()))
+    return "L'email non è valida.";
   return null;
 }
 
@@ -50,6 +55,9 @@ export async function creaLocationR(
     costo_tipico: input.costo_tipico,
     link: trimOrNull(input.link),
     note: trimOrNull(input.note),
+    ...(input.email !== undefined ? { email: trimOrNull(input.email) } : {}),
+    ...(input.descrizione !== undefined ? { descrizione: trimOrNull(input.descrizione) } : {}),
+    ...(input.tipo_luogo !== undefined ? { tipo_luogo: trimOrNull(input.tipo_luogo) } : {}),
     creato_da_id: me.id,
   });
 
@@ -83,6 +91,9 @@ export async function aggiornaLocationR(
       costo_tipico: input.costo_tipico,
       link: trimOrNull(input.link),
       note: trimOrNull(input.note),
+      ...(input.email !== undefined ? { email: trimOrNull(input.email) } : {}),
+      ...(input.descrizione !== undefined ? { descrizione: trimOrNull(input.descrizione) } : {}),
+      ...(input.tipo_luogo !== undefined ? { tipo_luogo: trimOrNull(input.tipo_luogo) } : {}),
     })
     .eq("id", id);
 

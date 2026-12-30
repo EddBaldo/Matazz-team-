@@ -8,6 +8,8 @@ export default async function SponsorPage() {
     .from("sponsor")
     .select(
       `id, nome, tipo, contatto, indirizzo, telefono, sito_web, note,
+       email, descrizione, importo_max, importo_nota, scadenza, scadenza_nota,
+       come_si_fa, requisiti, link_info, info_aggiornate_il,
        fase_contatto, contattato_il, contattato_da:team_matazz!contattato_da_id(nome)`,
     )
     .order("nome");

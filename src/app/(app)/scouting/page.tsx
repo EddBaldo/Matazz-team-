@@ -22,11 +22,11 @@ export default async function ScoutingPage() {
 
   const tiles: Tile[] = [
     {
-      href: "/artisti",
-      label: "Artisti",
-      descr: "Rubrica di chi suona, performa, espone.",
-      Icon: Mic2,
-      count: artisti.count ?? 0,
+      href: "/sponsor",
+      label: "Sponsor",
+      descr: "Aziende e realtà che ci sostengono.",
+      Icon: Handshake,
+      count: sponsor.count ?? 0,
     },
     {
       href: "/locations",
@@ -36,11 +36,11 @@ export default async function ScoutingPage() {
       count: locations.count ?? 0,
     },
     {
-      href: "/sponsor",
-      label: "Sponsor",
-      descr: "Aziende e realtà che ci sostengono.",
-      Icon: Handshake,
-      count: sponsor.count ?? 0,
+      href: "/artisti",
+      label: "Artisti",
+      descr: "Rubrica di chi suona, performa, espone.",
+      Icon: Mic2,
+      count: artisti.count ?? 0,
     },
     {
       href: "/personale",
