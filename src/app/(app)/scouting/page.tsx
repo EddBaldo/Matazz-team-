@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Mic2, MapPin, Handshake, Users } from "lucide-react";
 import { createServerClient } from "@/lib/supabase/server";
+import { ultimoGiro, type Giro } from "@/lib/agente";
 
 type Tile = {
   href: string;
@@ -8,12 +9,23 @@ type Tile = {
   descr: string;
   Icon: React.ComponentType<{ className?: string }>;
   count: number;
+  agente?: { giro: Giro | null; daVedere: number };
 };
+
+const GIORNI = ["Dom", "Lun", "Mar", "Mer", "Gio", "Ven", "Sab"];
+function quandoGiro(iso: string): string {
+  const d = new Date(iso);
+  const oggi = new Date();
+  if (d.toDateString() === oggi.toDateString()) return "Oggi";
+  return `${GIORNI[d.getDay()]} ${d.getDate()}.${d.getMonth() + 1}`;
+}
 
 export default async function ScoutingPage() {
   const sb = createServerClient();
 
-  const [artisti, locations, sponsor, personale] = await Promise.all([
+  const [agS, agL, artisti, locations, sponsor, personale] = await Promise.all([
+    ultimoGiro("sponsor"),
+    ultimoGiro("location"),
     sb.from("artisti").select("id", { count: "exact", head: true }),
     sb.from("locations").select("id", { count: "exact", head: true }),
     sb.from("sponsor").select("id", { count: "exact", head: true }),
@@ -27,6 +39,7 @@ export default async function ScoutingPage() {
       descr: "Aziende e realtà che ci sostengono.",
       Icon: Handshake,
       count: sponsor.count ?? 0,
+      agente: agS,
     },
     {
       href: "/locations",
@@ -34,6 +47,7 @@ export default async function ScoutingPage() {
       descr: "Posti dove potremmo fare un evento.",
       Icon: MapPin,
       count: locations.count ?? 0,
+      agente: agL,
     },
     {
       href: "/artisti",
@@ -64,7 +78,7 @@ export default async function ScoutingPage() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {tiles.map(({ href, label, descr, Icon, count }) => (
+        {tiles.map(({ href, label, descr, Icon, count, agente }) => (
           <Link
             key={href}
             href={href}
@@ -86,6 +100,17 @@ export default async function ScoutingPage() {
                 <p className="text-sm text-neutral-600 mt-1">{descr}</p>
               </div>
             </div>
+            {agente && (agente.giro || agente.daVedere > 0) && (
+              <div className="mt-4 rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-neutral-800">
+                <span className="font-semibold text-amber-800">
+                  🔎 {agente.giro ? quandoGiro(agente.giro.creato_il) : "Agente"}
+                </span>
+                {agente.daVedere > 0 && (
+                  <span className="font-semibold text-red-700"> · {agente.daVedere} da vedere</span>
+                )}
+                {agente.giro && <span className="block mt-1">{agente.giro.testo}</span>}
+              </div>
+            )}
           </Link>
         ))}
       </div>

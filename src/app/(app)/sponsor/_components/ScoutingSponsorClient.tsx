@@ -31,20 +31,45 @@ function cifra(r: SponsorRow): string {
   return r.importo_nota ?? "—";
 }
 
-function scadenza(r: SponsorRow): { testo: string; vicina: boolean } {
-  if (r.scadenza) {
+/** Solo date future: le scadenze passate non servono. Le note senza date ("in ogni momento") restano. */
+function scadenza(r: SponsorRow): { testo: string; vicina: boolean; manca: boolean } {
+  const oggi = new Date().toISOString().slice(0, 10);
+  if (r.scadenza && r.scadenza >= oggi) {
     const giorni = (new Date(r.scadenza).getTime() - Date.now()) / 86400000;
-    return { testo: formatDateIT(r.scadenza), vicina: giorni >= 0 && giorni <= 42 };
+    return { testo: formatDateIT(r.scadenza), vicina: giorni <= 42, manca: false };
   }
-  return { testo: r.scadenza_nota ?? "—", vicina: false };
+  const nota = r.scadenza_nota?.trim();
+  if (nota && !/\d{1,2}[./]\d{1,2}|20\d\d/.test(nota)) return { testo: nota, vicina: false, manca: false };
+  return { testo: "Date non trovate", vicina: false, manca: true };
 }
 
+/** Prima i più importanti, poi chi dà di più, poi in ordine alfabetico. */
+function ordine(a: SponsorRow, b: SponsorRow): number {
+  const ia = a.importanza ?? 0, ib = b.importanza ?? 0;
+  if (ia !== ib) return ib - ia;
+  const ma = a.importo_max != null ? Number(a.importo_max) : -1;
+  const mb = b.importo_max != null ? Number(b.importo_max) : -1;
+  if (ma !== mb) return mb - ma;
+  return a.nome.localeCompare(b.nome, "it");
+}
+
+const IMPORTANZA_BADGE: Record<number, { label: string; cls: string }> = {
+  3: { label: "Importante", cls: "bg-amber-200 text-amber-900" },
+  2: { label: "Interessante", cls: "bg-amber-50 text-amber-800 border border-amber-200" },
+};
+
 function NomeConFrase({ r }: { r: SponsorRow }) {
+  const imp = r.importanza ? IMPORTANZA_BADGE[r.importanza] : undefined;
   return (
-    <div className="min-w-[14rem] max-w-md">
-      <div className="text-neutral-900 font-medium">{r.nome}</div>
+    <div className="min-w-[20rem]">
+      <div className="flex items-center gap-2 flex-wrap">
+        <span className="text-neutral-900 font-semibold text-[15px]">{r.nome}</span>
+        {imp && (
+          <span className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${imp.cls}`}>{imp.label}</span>
+        )}
+      </div>
       {r.descrizione && (
-        <div className="text-xs text-neutral-700 mt-0.5 line-clamp-2">{r.descrizione}</div>
+        <p className="text-sm text-neutral-800 mt-1 leading-snug">{r.descrizione}</p>
       )}
     </div>
   );
@@ -81,7 +106,7 @@ export function ScoutingSponsorClient({ rows }: Props) {
     () => (filtro === "Tutti" ? rows : rows.filter((r) => r.tipo === filtro)),
     [rows, filtro],
   );
-  const filtrati = perTipo.filter((r) => r.fase_contatto === "da_contattare");
+  const filtrati = perTipo.filter((r) => r.fase_contatto === "da_contattare").sort(ordine);
   const contattati = perTipo
     .filter((r) => r.fase_contatto !== "da_contattare")
     .sort((a, b) => (b.contattato_il ?? "").localeCompare(a.contattato_il ?? ""));
@@ -153,7 +178,7 @@ export function ScoutingSponsorClient({ rows }: Props) {
               <table className="w-full text-sm">
                 <thead className="border-b border-neutral-200">
                   <tr>
-                    <Th align="left">Sponsor</Th>
+                    <Th align="left" wide>Sponsor</Th>
                     <Th align="left">Tipo</Th>
                     <Th align="right">Fino a</Th>
                     <Th align="left">Link</Th>
@@ -201,11 +226,10 @@ export function ScoutingSponsorClient({ rows }: Props) {
           <table className="w-full text-sm">
             <thead className="border-b border-neutral-200">
               <tr>
-                <Th align="left">Sponsor</Th>
+                <Th align="left" wide>Sponsor</Th>
                 <Th align="left">Tipo</Th>
                 <Th align="right">Fino a</Th>
                 <Th align="left">Scadenza</Th>
-                <Th align="left">Città</Th>
                 <Th align="left">Link</Th>
                 <Th align="left">Stato</Th>
               </tr>
@@ -222,12 +246,11 @@ export function ScoutingSponsorClient({ rows }: Props) {
                     <td className="px-4 py-3"><NomeConFrase r={r} /></td>
                     <td className="px-4 py-3">{tipoBadge(r)}</td>
                     <td className="px-4 py-3 text-right text-neutral-800 whitespace-nowrap">{cifra(r)}</td>
-                    <td className="px-4 py-3 text-neutral-800">
-                      <span className={sc.vicina ? "inline-block px-2 py-0.5 rounded-full bg-red-100 text-red-800 font-medium" : ""}>
+                    <td className="px-4 py-3 text-neutral-800 max-w-[13rem]">
+                      <span className={sc.vicina ? "inline-block px-2 py-0.5 rounded-full bg-red-100 text-red-800 font-medium" : sc.manca ? "text-neutral-600" : ""}>
                         {sc.testo}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-neutral-700">{r.indirizzo ?? "—"}</td>
                     <td className="px-4 py-3"><LinkCella r={r} /></td>
                     <td className="px-4 py-3">
                       <TastoContattato tabella="sponsor" id={r.id} />
@@ -248,9 +271,11 @@ export function ScoutingSponsorClient({ rows }: Props) {
 function Th({
   children,
   align,
+  wide,
 }: {
   children: React.ReactNode;
   align: "left" | "right" | "center";
+  wide?: boolean;
 }) {
   const cls =
     align === "right"
@@ -260,7 +285,7 @@ function Th({
         : "text-left";
   return (
     <th
-      className={`px-4 py-2.5 text-xs font-medium uppercase tracking-wide text-neutral-500 ${cls}`}
+      className={`px-4 py-2.5 text-xs font-medium uppercase tracking-wide text-neutral-600 ${cls} ${wide ? "w-[45%]" : ""}`}
     >
       {children}
     </th>

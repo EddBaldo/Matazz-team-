@@ -24,6 +24,7 @@ export type SponsorInput = {
   come_si_fa: string | null;
   requisiti: string | null;
   link_info: string | null;
+  importanza: number | null;
 };
 
 function campiExtra(input: SponsorInput) {
@@ -37,6 +38,7 @@ function campiExtra(input: SponsorInput) {
     come_si_fa: trimOrNull(input.come_si_fa),
     requisiti: trimOrNull(input.requisiti),
     link_info: trimOrNull(input.link_info),
+    importanza: input.importanza,
   };
 }
 
@@ -53,6 +55,8 @@ function validate(input: SponsorInput): string | null {
     return "Tipo non valido.";
   if (input.come_si_fa && !(COME_SI_FA as readonly string[]).includes(input.come_si_fa))
     return "\"Come si fa\" non valido.";
+  if (input.importanza != null && ![1, 2, 3].includes(input.importanza))
+    return "Importanza non valida.";
   if (input.importo_max != null && (!Number.isFinite(input.importo_max) || input.importo_max < 0))
     return "La cifra massima non è valida.";
   if (input.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email.trim()))

@@ -9,8 +9,9 @@ import {
   eliminaSponsorR,
   type SponsorInput,
 } from "../actions";
-import { COME_SI_FA, TIPI_SPONSOR } from "../constants";
+import { COME_SI_FA, IMPORTANZA, TIPI_SPONSOR } from "../constants";
 import { Panoramica } from "../../_components/Panoramica";
+import { ChiediAgente } from "../../_components/ChiediAgente";
 import { formatDateIT, formatMoney } from "@/lib/format";
 
 const INPUT_CLASS =
@@ -32,9 +33,11 @@ export type SponsorEdit = {
   scadenza: string | null;
   scadenza_nota: string | null;
   come_si_fa: string | null;
+  importanza?: number | null;
   requisiti: string | null;
   link_info: string | null;
   info_aggiornate_il: string | null;
+  chiedi_agente?: string | null;
 };
 
 function numOrNull(v: FormDataEntryValue | null): number | null {
@@ -60,6 +63,7 @@ export function SponsorModal({ mode, onClose }: Props) {
   const [pending, startTransition] = useTransition();
   const [tipo, setTipo] = useState<string>("");
   const [comeSiFa, setComeSiFa] = useState<string>("");
+  const [importanza, setImportanza] = useState<string>("");
 
   useEffect(() => {
     const dlg = dialogRef.current;
@@ -68,6 +72,7 @@ export function SponsorModal({ mode, onClose }: Props) {
       setError(null);
       setTipo(mode.kind === "edit" ? mode.sponsor.tipo : "");
       setComeSiFa(mode.kind === "edit" ? (mode.sponsor.come_si_fa ?? "") : "");
+      setImportanza(mode.kind === "edit" && mode.sponsor.importanza ? String(mode.sponsor.importanza) : "");
       if (!dlg.open) dlg.showModal();
     } else if (dlg.open) {
       dlg.close();
@@ -98,6 +103,7 @@ export function SponsorModal({ mode, onClose }: Props) {
       scadenza: str(fd, "scadenza"),
       scadenza_nota: str(fd, "scadenza_nota"),
       come_si_fa: comeSiFa || null,
+      importanza: importanza ? Number(importanza) : null,
       requisiti: str(fd, "requisiti"),
       link_info: str(fd, "link_info"),
     };
@@ -179,6 +185,8 @@ export function SponsorModal({ mode, onClose }: Props) {
           />
         )}
 
+        {s && <ChiediAgente key={s.id} tabella="sponsor" id={s.id} chiesto={!!s.chiedi_agente} />}
+
         <form onSubmit={handleSubmit} className="space-y-4">
           <Field label="Nome" required>
             <input
@@ -256,14 +264,24 @@ export function SponsorModal({ mode, onClose }: Props) {
             </Field>
           </div>
 
-          <Field label="Come si fa">
-            <Select
-              value={comeSiFa}
-              onChange={setComeSiFa}
-              placeholder="— Non so —"
-              options={COME_SI_FA.map((t) => ({ value: t, label: t }))}
-            />
-          </Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Come si fa">
+              <Select
+                value={comeSiFa}
+                onChange={setComeSiFa}
+                placeholder="— Non so —"
+                options={COME_SI_FA.map((t) => ({ value: t, label: t }))}
+              />
+            </Field>
+            <Field label="Importanza per noi">
+              <Select
+                value={importanza}
+                onChange={setImportanza}
+                placeholder="— Da decidere —"
+                options={IMPORTANZA.map((t) => ({ value: t.value, label: t.label }))}
+              />
+            </Field>
+          </div>
 
           <Field label="Link al bando / come candidarsi">
             <input

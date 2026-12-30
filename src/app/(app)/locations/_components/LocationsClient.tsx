@@ -159,7 +159,7 @@ function NomeConFrase({ r }: { r: LocationRow }) {
     <div className="min-w-[14rem] max-w-md">
       <div className="text-neutral-900 font-medium">{r.nome}</div>
       {r.descrizione && (
-        <div className="text-xs text-neutral-700 mt-0.5 line-clamp-2">{r.descrizione}</div>
+        <p className="text-sm text-neutral-800 mt-1 leading-snug">{r.descrizione}</p>
       )}
     </div>
   );

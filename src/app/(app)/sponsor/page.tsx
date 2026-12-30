@@ -1,15 +1,19 @@
 import { createServerClient } from "@/lib/supabase/server";
+import { requireCurrentIdentity } from "@/lib/auth/identity";
+import { caricaProposte } from "@/lib/agente";
+import { ProposteAgente } from "../_components/ProposteAgente";
 import { ScoutingSponsorClient } from "./_components/ScoutingSponsorClient";
 import type { SponsorRow } from "./_components/ScoutingSponsorClient";
 
 export default async function SponsorPage() {
   const sb = createServerClient();
+  const [me, proposte] = await Promise.all([requireCurrentIdentity(), caricaProposte("sponsor")]);
   const { data, error } = await sb
     .from("sponsor")
     .select(
       `id, nome, tipo, contatto, indirizzo, telefono, sito_web, note,
        email, descrizione, importo_max, importo_nota, scadenza, scadenza_nota,
-       come_si_fa, requisiti, link_info, info_aggiornate_il,
+       come_si_fa, requisiti, link_info, info_aggiornate_il, chiedi_agente, importanza,
        fase_contatto, contattato_il, contattato_da:team_matazz!contattato_da_id(nome)`,
     )
     .order("nome");
@@ -42,6 +46,8 @@ export default async function SponsorPage() {
           Errore: {error.message}
         </p>
       )}
+
+      <ProposteAgente proposte={proposte} meId={me.id} />
 
       <ScoutingSponsorClient rows={rows} />
     </div>

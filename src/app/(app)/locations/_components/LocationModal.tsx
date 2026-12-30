@@ -11,6 +11,7 @@ import {
   type LocationInput,
 } from "../actions";
 import { Panoramica } from "../../_components/Panoramica";
+import { ChiediAgente } from "../../_components/ChiediAgente";
 import { formatDateIT, formatMoney } from "@/lib/format";
 
 const INPUT_CLASS =
@@ -31,6 +32,7 @@ export type LocationEdit = {
   descrizione: string | null;
   tipo_luogo: string | null;
   info_aggiornate_il: string | null;
+  chiedi_agente?: string | null;
 };
 
 type Mode = { kind: "add" } | { kind: "edit"; location: LocationEdit };
@@ -162,6 +164,8 @@ export function LocationModal({ mode, onClose }: Props) {
             aggiornateIl={l.info_aggiornate_il ? formatDateIT(l.info_aggiornate_il) : null}
           />
         )}
+
+        {l && <ChiediAgente key={l.id} tabella="locations" id={l.id} chiesto={!!l.chiedi_agente} />}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <Field label="Nome" required>

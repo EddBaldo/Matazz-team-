@@ -43,3 +43,4 @@ tsc.log
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+.copia-sponsor-*.json

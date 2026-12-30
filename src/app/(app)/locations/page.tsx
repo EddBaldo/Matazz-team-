@@ -1,4 +1,7 @@
 import { createServerClient } from "@/lib/supabase/server";
+import { requireCurrentIdentity } from "@/lib/auth/identity";
+import { caricaProposte } from "@/lib/agente";
+import { ProposteAgente } from "../_components/ProposteAgente";
 import {
   LocationsClient,
   type LocationRow,
@@ -19,6 +22,7 @@ type DbRow = {
   descrizione: string | null;
   tipo_luogo: string | null;
   info_aggiornate_il: string | null;
+  chiedi_agente: string | null;
   creato_da: { nome: string } | null;
   fase_contatto: LocationRow["fase_contatto"];
   contattato_il: string | null;
@@ -27,11 +31,12 @@ type DbRow = {
 
 export default async function LocationsPage() {
   const sb = createServerClient();
+  const [me, proposte] = await Promise.all([requireCurrentIdentity(), caricaProposte("location")]);
   const { data, error } = await sb
     .from("locations")
     .select(
       `id, nome, citta, stato, indirizzo, capienza, contatti_referente, costo_tipico, link, note,
-       email, descrizione, tipo_luogo, info_aggiornate_il,
+       email, descrizione, tipo_luogo, info_aggiornate_il, chiedi_agente,
        fase_contatto, contattato_il,
        creato_da:team_matazz!creato_da_id(nome),
        contattato_da:team_matazz!contattato_da_id(nome)`,
@@ -54,6 +59,7 @@ export default async function LocationsPage() {
     descrizione: r.descrizione,
     tipo_luogo: r.tipo_luogo,
     info_aggiornate_il: r.info_aggiornate_il,
+    chiedi_agente: r.chiedi_agente,
     creatoDaNome: r.creato_da?.nome ?? null,
     fase_contatto: r.fase_contatto,
     contattato_il: r.contattato_il,
@@ -78,6 +84,8 @@ export default async function LocationsPage() {
           Errore: {error.message}
         </p>
       )}
+
+      <ProposteAgente proposte={proposte} meId={me.id} />
 
       <LocationsClient rows={rows} />
     </div>
