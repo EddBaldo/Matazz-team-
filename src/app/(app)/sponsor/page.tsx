@@ -1,17 +1,26 @@
 import { createServerClient } from "@/lib/supabase/server";
 import { ScoutingSponsorClient } from "./_components/ScoutingSponsorClient";
-import type { SponsorEdit } from "./_components/SponsorModal";
+import type { SponsorRow } from "./_components/ScoutingSponsorClient";
 
 export default async function SponsorPage() {
   const sb = createServerClient();
   const { data, error } = await sb
     .from("sponsor")
     .select(
-      "id, nome, tipo, contatto, indirizzo, telefono, sito_web, note",
+      `id, nome, tipo, contatto, indirizzo, telefono, sito_web, note,
+       fase_contatto, contattato_il, contattato_da:team_matazz!contattato_da_id(nome)`,
     )
     .order("nome");
 
-  const rows = (data ?? []) as SponsorEdit[];
+  type DbRow = Omit<SponsorRow, "contattatoDaNome"> & {
+    contattato_da: { nome: string } | null;
+  };
+  const rows: SponsorRow[] = ((data ?? []) as unknown as DbRow[]).map(
+    ({ contattato_da, ...r }) => ({
+      ...r,
+      contattatoDaNome: contattato_da?.nome ?? null,
+    }),
+  );
 
   return (
     <div className="space-y-6">

@@ -4,6 +4,14 @@ import { useMemo, useState } from "react";
 import { Plus, ExternalLink } from "lucide-react";
 import { TIPI_SPONSOR } from "../constants";
 import { SponsorModal, type SponsorEdit } from "./SponsorModal";
+import type { ContattoInfo } from "@/lib/contatto";
+import {
+  EsitoContatto,
+  FiltroEsiti,
+  TastoContattato,
+} from "../../_components/StatoContatto";
+
+export type SponsorRow = SponsorEdit & ContattoInfo;
 
 const TIPO_BADGE: Record<string, string> = {
   Fondazione: "bg-blue-100 text-blue-800",
@@ -16,7 +24,7 @@ const TIPO_BADGE: Record<string, string> = {
 const FILTRI = ["Tutti", ...TIPI_SPONSOR] as const;
 
 type Props = {
-  rows: SponsorEdit[];
+  rows: SponsorRow[];
 };
 
 export function ScoutingSponsorClient({ rows }: Props) {
@@ -24,11 +32,21 @@ export function ScoutingSponsorClient({ rows }: Props) {
     { kind: "add" } | { kind: "edit"; sponsor: SponsorEdit } | null
   >(null);
   const [filtro, setFiltro] = useState<string>("Tutti");
+  const [esito, setEsito] = useState<string>("tutti");
 
-  const filtrati = useMemo(
+  const perTipo = useMemo(
     () => (filtro === "Tutti" ? rows : rows.filter((r) => r.tipo === filtro)),
     [rows, filtro],
   );
+  const filtrati = perTipo.filter((r) => r.fase_contatto === "da_contattare");
+  const contattati = perTipo
+    .filter((r) => r.fase_contatto !== "da_contattare")
+    .sort((a, b) => (b.contattato_il ?? "").localeCompare(a.contattato_il ?? ""));
+  const conteggi: Record<string, number> = { tutti: contattati.length };
+  for (const r of contattati)
+    conteggi[r.fase_contatto] = (conteggi[r.fase_contatto] ?? 0) + 1;
+  const contattatiVisti =
+    esito === "tutti" ? contattati : contattati.filter((r) => r.fase_contatto === esito);
 
   return (
     <>
@@ -63,12 +81,17 @@ export function ScoutingSponsorClient({ rows }: Props) {
         })}
       </div>
 
+      <h3 className="text-xl font-semibold text-neutral-900 pt-2">
+        Da contattare{" "}
+        <span className="text-base font-normal text-neutral-600">({filtrati.length})</span>
+      </h3>
+
       {filtrati.length === 0 ? (
         <div className="rounded-3xl bg-white p-8 text-center">
           <p className="text-neutral-600">
             {filtro === "Tutti"
-              ? "Nessuno sponsor in rubrica."
-              : `Nessuno sponsor di tipo "${filtro}".`}
+              ? "Nessuno sponsor da contattare."
+              : `Nessuno sponsor di tipo "${filtro}" da contattare.`}
           </p>
         </div>
       ) : (
@@ -81,6 +104,7 @@ export function ScoutingSponsorClient({ rows }: Props) {
                 <Th align="left">Contatto</Th>
                 <Th align="left">Città</Th>
                 <Th align="left">Sito</Th>
+                <Th align="left">Stato</Th>
               </tr>
             </thead>
             <tbody>
@@ -123,12 +147,67 @@ export function ScoutingSponsorClient({ rows }: Props) {
                       <span className="text-neutral-500">—</span>
                     )}
                   </td>
+                  <td className="px-4 py-3">
+                    <TastoContattato tabella="sponsor" id={r.id} />
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       )}
+
+      <section className="space-y-3 pt-4">
+        <h3 className="text-xl font-semibold text-neutral-900">
+          Contattati{" "}
+          <span className="text-base font-normal text-neutral-600">({contattati.length})</span>
+        </h3>
+        <FiltroEsiti valore={esito} onChange={setEsito} conteggi={conteggi} />
+        {contattatiVisti.length === 0 ? (
+          <div className="rounded-3xl bg-white p-6 text-center">
+            <p className="text-neutral-600">
+              {contattati.length === 0
+                ? "Ancora nessuno. Quando scrivete a uno sponsor premete \"Contattato\" nella lista sopra."
+                : "Nessuno in questo gruppo."}
+            </p>
+          </div>
+        ) : (
+          <div className="bg-white rounded-3xl overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="border-b border-neutral-200">
+                <tr>
+                  <Th align="left">Sponsor</Th>
+                  <Th align="left">Tipo</Th>
+                  <Th align="left">Esito</Th>
+                </tr>
+              </thead>
+              <tbody>
+                {contattatiVisti.map((r) => (
+                  <tr
+                    key={r.id}
+                    onClick={() => setModal({ kind: "edit", sponsor: r })}
+                    className="border-b border-neutral-100 last:border-b-0 hover:bg-neutral-50 cursor-pointer"
+                  >
+                    <td className="px-4 py-3 text-neutral-900 font-medium">{r.nome}</td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${
+                          TIPO_BADGE[r.tipo] ?? "bg-neutral-100 text-neutral-700"
+                        }`}
+                      >
+                        {r.tipo}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3">
+                      <EsitoContatto tabella="sponsor" id={r.id} info={r} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
 
       <SponsorModal mode={modal} onClose={() => setModal(null)} />
     </>

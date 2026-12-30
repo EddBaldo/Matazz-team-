@@ -16,6 +16,9 @@ type DbRow = {
   link: string | null;
   note: string | null;
   creato_da: { nome: string } | null;
+  fase_contatto: LocationRow["fase_contatto"];
+  contattato_il: string | null;
+  contattato_da: { nome: string } | null;
 };
 
 export default async function LocationsPage() {
@@ -24,7 +27,9 @@ export default async function LocationsPage() {
     .from("locations")
     .select(
       `id, nome, citta, stato, indirizzo, capienza, contatti_referente, costo_tipico, link, note,
-       creato_da:team_matazz(nome)`,
+       fase_contatto, contattato_il,
+       creato_da:team_matazz!creato_da_id(nome),
+       contattato_da:team_matazz!contattato_da_id(nome)`,
     )
     .order("nome");
 
@@ -41,6 +46,9 @@ export default async function LocationsPage() {
     link: r.link,
     note: r.note,
     creatoDaNome: r.creato_da?.nome ?? null,
+    fase_contatto: r.fase_contatto,
+    contattato_il: r.contattato_il,
+    contattatoDaNome: r.contattato_da?.nome ?? null,
   }));
 
   return (

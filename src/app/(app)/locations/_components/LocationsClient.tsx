@@ -5,10 +5,17 @@ import { Plus, ExternalLink } from "lucide-react";
 import { STATI_LOCATION, STATO_EMOJI } from "@/lib/locations";
 import { LocationModal, type LocationEdit } from "./LocationModal";
 import { formatMoney } from "@/lib/format";
+import type { ContattoInfo } from "@/lib/contatto";
+import {
+  EsitoContatto,
+  FiltroEsiti,
+  TastoContattato,
+} from "../../_components/StatoContatto";
 
-export type LocationRow = LocationEdit & {
-  creatoDaNome: string | null;
-};
+export type LocationRow = LocationEdit &
+  ContattoInfo & {
+    creatoDaNome: string | null;
+  };
 
 type Props = {
   rows: LocationRow[];
@@ -19,8 +26,19 @@ export function LocationsClient({ rows }: Props) {
     { kind: "add" } | { kind: "edit"; location: LocationEdit } | null
   >(null);
 
+  const [esito, setEsito] = useState<string>("tutti");
+  const daContattare = rows.filter((r) => r.fase_contatto === "da_contattare");
+  const contattati = rows
+    .filter((r) => r.fase_contatto !== "da_contattare")
+    .sort((a, b) => (b.contattato_il ?? "").localeCompare(a.contattato_il ?? ""));
+  const conteggi: Record<string, number> = { tutti: contattati.length };
+  for (const r of contattati)
+    conteggi[r.fase_contatto] = (conteggi[r.fase_contatto] ?? 0) + 1;
+  const contattatiVisti =
+    esito === "tutti" ? contattati : contattati.filter((r) => r.fase_contatto === esito);
+
   const grouped = new Map<string, LocationRow[]>();
-  for (const r of rows) {
+  for (const r of daContattare) {
     const stato = r.stato || "Svizzera";
     const bucket = grouped.get(stato) ?? [];
     bucket.push(r);
@@ -50,9 +68,14 @@ export function LocationsClient({ rows }: Props) {
         </button>
       </div>
 
-      {rows.length === 0 ? (
+      <h3 className="text-xl font-semibold text-neutral-900 pt-2">
+        Da contattare{" "}
+        <span className="text-base font-normal text-neutral-600">({daContattare.length})</span>
+      </h3>
+
+      {daContattare.length === 0 ? (
         <div className="rounded-3xl bg-white p-8 text-center">
-          <p className="text-neutral-600">Nessuna location in rubrica.</p>
+          <p className="text-neutral-600">Nessuna location da contattare.</p>
         </div>
       ) : (
         <div className="space-y-5">
@@ -80,6 +103,52 @@ export function LocationsClient({ rows }: Props) {
         </div>
       )}
 
+      <section className="space-y-3 pt-4">
+        <h3 className="text-xl font-semibold text-neutral-900">
+          Contattate{" "}
+          <span className="text-base font-normal text-neutral-600">({contattati.length})</span>
+        </h3>
+        <FiltroEsiti valore={esito} onChange={setEsito} conteggi={conteggi} />
+        {contattatiVisti.length === 0 ? (
+          <div className="rounded-3xl bg-white p-6 text-center">
+            <p className="text-neutral-600">
+              {contattati.length === 0
+                ? "Ancora nessuna. Quando scrivete a una location premete \"Contattato\" nella lista sopra."
+                : "Nessuna in questo gruppo."}
+            </p>
+          </div>
+        ) : (
+          <div className="bg-white rounded-3xl overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="border-b border-neutral-200">
+                <tr>
+                  <Th align="left">Nome</Th>
+                  <Th align="left">Città</Th>
+                  <Th align="left">Esito</Th>
+                </tr>
+              </thead>
+              <tbody>
+                {contattatiVisti.map((r) => (
+                  <tr
+                    key={r.id}
+                    onClick={() => setModal({ kind: "edit", location: r })}
+                    className="border-b border-neutral-100 last:border-b-0 hover:bg-neutral-50 cursor-pointer"
+                  >
+                    <td className="px-4 py-3 text-neutral-900 font-medium">{r.nome}</td>
+                    <td className="px-4 py-3 text-neutral-700">
+                      {STATO_EMOJI[r.stato || "Svizzera"] ?? "📍"} {r.citta}
+                    </td>
+                    <td className="px-4 py-3">
+                      <EsitoContatto tabella="locations" id={r.id} info={r} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
       <LocationModal mode={modal} onClose={() => setModal(null)} />
     </>
   );
@@ -105,6 +174,7 @@ function LocationsTable({
             <Th align="left">Referente</Th>
             <Th align="left">Link</Th>
             <Th align="left">Proposto da</Th>
+            <Th align="left">Stato</Th>
           </tr>
         </thead>
         <tbody>
@@ -149,6 +219,9 @@ function LocationsTable({
               </td>
               <td className="px-4 py-3 text-neutral-700">
                 {r.creatoDaNome ?? "—"}
+              </td>
+              <td className="px-4 py-3">
+                <TastoContattato tabella="locations" id={r.id} />
               </td>
             </tr>
           ))}

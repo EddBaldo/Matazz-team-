@@ -63,16 +63,11 @@ export function AppShell({ identityName, eventi, children }: Props) {
     }
   }, [eventoId]);
 
-  // Stessa cosa per Scouting: se sono in una delle sue sezioni, apro
-  // il sotto-menu così vedo subito tutte le scelte.
-  const scoutingActive = isScoutingActive(pathname);
-  useEffect(() => {
-    if (scoutingActive) {
-      setOpenGroups((prev) =>
-        prev.Scouting ? prev : { ...prev, Scouting: true },
-      );
-    }
-  }, [scoutingActive]);
+  // Scouting: dal menu si va sempre alla pagina Scouting (con gli aggiornamenti
+  // dell'agente). Il sotto-menu compare solo quando sono dentro una delle 4 sezioni.
+  const inScoutingSection = SCOUTING_CHILDREN.some(
+    (c) => pathname === c.href || pathname.startsWith(c.href + "/"),
+  );
 
   // Home page: rendering a tutta pagina senza sidebar né header.
   if (pathname === "/") {
@@ -155,11 +150,11 @@ export function AppShell({ identityName, eventi, children }: Props) {
                     pathname.startsWith(link.href + "/");
               const isEventiLink = link.href === "/eventi";
               const isScoutingLink = link.href === "/scouting";
-              const hasSubmenu = isEventiLink || isScoutingLink;
-              const submenuLabel = isEventiLink ? "Eventi" : "Scouting";
-              const submenuOpen = hasSubmenu
+              const hasSubmenu = isEventiLink;
+              const submenuLabel = "Eventi";
+              const submenuOpen = isEventiLink
                 ? isGroupOpen(submenuLabel, isActive)
-                : false;
+                : isScoutingLink && inScoutingSection;
 
               return (
                 <li key={link.href}>
