@@ -188,11 +188,11 @@ Nessuna bozza ha la firma: la aggiungete voi. Il link al dossier è sempre su un
 
 Gentili signore e signori,
 
-vi scriviamo perché Bellinzona sta costruendo la sua candidatura a Capitale culturale svizzera 2030, e ci piacerebbe contribuire con ciò che sappiamo fare.
+a maggio 2025 abbiamo portato Matazz a Castelgrande, anche grazie alla collaborazione con la Città che ha ospitato i nostri artisti. Vi scriviamo perché ci piacerebbe tornare, e contribuire al percorso verso la candidatura a Capitale culturale svizzera 2030.
 
-Matazz è un'associazione artistica tra Lugano e Zurigo. Organizziamo eventi di 2-3 giorni che uniscono musica, arti visive e performance in luoghi con una storia, spesso dimenticati, che per qualche giorno tornano a vivere.
+Matazz è un'associazione artistica tra Zurigo e Lugano. Organizziamo eventi di 2-3 giorni che uniscono musica, arti visive e performance in luoghi con una storia, che per qualche giorno tornano a vivere.
 
-Vorremmo incontrarvi per capire se un nostro evento nel Bellinzonese potrebbe inserirsi nei vostri progetti, e quali luoghi della Città o delle Valli potrebbero accoglierlo.
+Vorremmo incontrarvi per capire se un nuovo evento nel Bellinzonese potrebbe inserirsi nei vostri progetti, e quali luoghi della Città o delle Valli potrebbero accoglierlo.
 
 Il nostro dossier:
 https://drive.google.com/file/d/1D0mrPOkiZQX9sb6qV8K2K4KFJtljrrQy/view
@@ -207,9 +207,9 @@ Se preferisce non essere ricontattato, ci basta una risposta.
 
 Gentili signore e signori,
 
-vi scriviamo perché sostenete le manifestazioni che fanno scoprire il Bellinzonese e le Valli, e il nostro lavoro va proprio in questa direzione.
+vi scriviamo perché sostenete le manifestazioni che fanno scoprire il Bellinzonese e le Valli. A maggio 2025 abbiamo portato a Castelgrande la nostra quinta mostra, su oltre 3'000 m² tra interno ed esterno.
 
-Matazz è un'associazione artistica tra Lugano e Zurigo. Per 2-3 giorni portiamo musica, arti visive e performance in luoghi con una storia, poco conosciuti, e li facciamo scoprire a un pubblico che spesso arriva da fuori regione.
+Matazz è un'associazione artistica tra Zurigo e Lugano. Per 2-3 giorni portiamo musica, arti visive e performance in luoghi con una storia e li facciamo scoprire a un pubblico che spesso arriva da fuori regione.
 
 Ci piacerebbe capire se un nostro prossimo evento nella vostra regione potrebbe ricevere un sostegno, anche in forma di promozione o servizi, e conoscere le vostre modalità.
 
@@ -240,7 +240,7 @@ Wir freuen uns auf Ihre Antwort.
 Falls Sie keine weitere Kontaktaufnahme wünschen, genügt uns eine kurze Antwort.
 
 ## Domande per il team
-1. **Sede legale:** in quale Cantone è registrata l'associazione? Cambia quali bandi possiamo fare (Ticino o Zurigo).
+1. ~~Sede legale~~ → Zurigo. Per il bando del Cantone Ticino (n. 2) va verificato se basta un evento in Ticino.
 2. **Prossimi eventi:** date e zona dell'evento d'estate e di quello d'autunno 2027. Senza, l'agente non sa a quale evento collegare ogni bando.
-3. **Bellinzona:** avete già fatto un evento lì (per esempio a Castelgrande)? Se sì, va citato nelle due email: le rende molto più forti.
-4. **Dossier:** il link su Google Drive è aperto a "chiunque abbia il link"? Se no, chi riceve l'email non lo vede.
+3. ~~Bellinzona~~ → risposto: Castelgrande, 8-11.05.2025. Citato nelle due email.
+4. ~~Dossier~~ → controllato: è già aperto a chiunque abbia il link.

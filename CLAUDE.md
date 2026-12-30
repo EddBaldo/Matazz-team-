@@ -18,8 +18,13 @@ In ogni bozza di email il link al dossier va messo in evidenza, in una
 riga a sé, così chi approva lo vede e lo controlla prima dell'invio.
 
 ## Dati pratici (da completare dal team — se mancano, l'agente scrive "da chiedere al team")
-- Sede legale dell'associazione (Cantone): DA COMPLETARE
-  (serve per i bandi che chiedono la sede in un certo Cantone)
+- Sede legale dell'associazione: Canton Zurigo. Per i bandi ticinesi controlla
+  sempre se basta un legame con il Ticino (evento in Ticino, membri residenti)
+  o se serve la sede in Ticino, e scrivilo nei requisiti.
+- Eventi già fatti (da citare nelle email quando c'entrano):
+  "Castelgrande", Bellinzona, 8-11.05.2025 (quinta mostra di Matazz, oltre
+  3'000 m² dentro e fuori il castello, in collaborazione con la Città di
+  Bellinzona che ha ospitato gli artisti). Matazz è nata nel 2023.
 - Prossimi eventi: estate AAAA → luogo/date; autunno AAAA → luogo/date: DA COMPLETARE
 - Budget tipico di un evento (CHF): DA COMPLETARE
 - Indirizzo email da cui partono i contatti: l'email di Matazz (la sceglie chi invia)
@@ -36,6 +41,8 @@ riga a sé, così chi approva lo vede e lo controlla prima dell'invio.
   il team ha già scartato.
 - Scrivi i risultati nelle tabelle Supabase previste, con stato "Nuovo"
   (sul sito compaiono in "Trovati dall'agente").
+- "Non trovato" significa: hai cercato nelle fonti ufficiali e il dato non
+  c'è scritto. Lascialo così, il team lo cercherà o chiederà.
 - Alla fine di ogni giro scrivi un breve riepilogo nella tabella
   "aggiornamenti": cosa hai trovato, quanti risultati, cosa merita attenzione,
   e le domande per il team.

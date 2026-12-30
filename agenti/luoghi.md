@@ -82,6 +82,8 @@ una zona per giro, seguendo l'ordine sopra, a rotazione.
 Non salvare luoghi sotto il 2.
 
 ## Dopo il voto del team
+(Sul sito ogni membro del team mette "mi piace" alle schede: si vede a chi
+piace ogni luogo. Un luogo è "Approvato" quando il team lo decide.)
 Quando un luogo passa ad "Approvato" prepari la bozza del primo contatto:
 massimo 150 parole, nella lingua del destinatario, dicendo cosa ci colpisce
 di quel luogo e della sua storia, chi siamo, che cosa immaginiamo (un evento
