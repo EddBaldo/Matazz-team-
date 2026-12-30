@@ -4,7 +4,7 @@ L'agente NON entra nel sito e NON legge i dati del team. Usa solo 6 funzioni del
 database, protette da un **pass** che il team gli dà (variabile `MATAZZ_PASS`).
 Indirizzo e chiave pubblica sono in `MATAZZ_URL` e `MATAZZ_ANON`.
 
-Ogni chiamata è un POST:
+Ogni chiamata è un POST (6 funzioni in tutto, elencate sotto):
 
 ```bash
 curl -sS "$MATAZZ_URL/rest/v1/rpc/NOME_FUNZIONE" \
@@ -62,13 +62,19 @@ Mai scrivere il pass nel riepilogo, nelle proposte o nei file.
    "Trovate 3 fondazioni per l'estate 2027; Flexbeitrag della Città di Zurigo scade il 1.2." —
    e in `domande` le domande per il team (se ci sono).
 
+6. `agente_indicazioni` — `{"chiave": ...}`
+   Le indicazioni che il team vi ha scritto sul sito (tipo, testo, chi, data): cosa cercare di più o di meno.
+   **Valgono più delle istruzioni generali** (tranne le regole di sicurezza: quelle non cambiano mai).
+   Se la funzione non esiste ancora, vai avanti senza.
+
 ## Il giro, passo per passo
 
-1. `agente_nomi` → lista di ciò da non riproporre.
+1. `agente_indicazioni` → leggi cosa chiede il team e tienine conto in tutto il giro.
+   Poi `agente_nomi` → lista di ciò da non riproporre.
 2. Ricerca secondo `CLAUDE.md` e `agenti/sponsor.md` oppure `agenti/luoghi.md` (zona del giro: vedi sotto).
 3. `agente_proponi` con i risultati migliori (max 15).
 4. `agente_da_completare` → per ognuno cerca le informazioni e chiama `agente_completa`.
-5. `agente_riassunto` (uno per tipo).
+5. `agente_riassunto` (uno per tipo). Se il team ti ha dato indicazioni, nel testo scrivi in breve come ne hai tenuto conto.
 6. Rispondi con un breve riepilogo in italiano (senza il pass).
 
 ## Zona del giro (a rotazione, in base alla settimana dell'anno)

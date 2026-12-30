@@ -68,3 +68,18 @@ export async function ultimoGiro(tipo: TipoProposta): Promise<{ giro: Giro | nul
   ]);
   return { giro: (g.data?.[0] as Giro | undefined) ?? null, daVedere: c.count ?? 0 };
 }
+
+export type Indicazione = { id: string; testo: string; creato_il: string; persona: { nome: string } | null };
+
+/** Le indicazioni del team ancora valide. Lista vuota se la tabella non esiste ancora. */
+export async function caricaIndicazioni(tipo: TipoProposta): Promise<Indicazione[]> {
+  const sb = createServerClient();
+  const { data, error } = await sb
+    .from("agente_indicazioni")
+    .select("id, testo, creato_il, persona:team_matazz!persona_id(nome)")
+    .eq("tipo", tipo)
+    .is("tolta_il", null)
+    .order("creato_il", { ascending: false });
+  if (error) return [];
+  return (data ?? []) as unknown as Indicazione[];
+}

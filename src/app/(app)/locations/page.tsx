@@ -1,6 +1,7 @@
 import { createServerClient } from "@/lib/supabase/server";
 import { requireCurrentIdentity } from "@/lib/auth/identity";
-import { caricaProposte } from "@/lib/agente";
+import { caricaIndicazioni, caricaProposte, ultimoGiro } from "@/lib/agente";
+import { IndicazioniAgente } from "../_components/IndicazioniAgente";
 import { ProposteAgente } from "../_components/ProposteAgente";
 import {
   LocationsClient,
@@ -31,7 +32,14 @@ type DbRow = {
 
 export default async function LocationsPage() {
   const sb = createServerClient();
-  const [me, proposte] = await Promise.all([requireCurrentIdentity(), caricaProposte("location")]);
+  const [me, proposte, indicazioni, giro] = await Promise.all([
+    requireCurrentIdentity(),
+    caricaProposte("location"),
+    caricaIndicazioni("location"),
+    ultimoGiro("location"),
+  ]);
+  // Il riquadro compare solo quando l'agente ha già fatto almeno un giro
+  const agenteAttivo = proposte.length > 0 || giro.giro !== null || indicazioni.length > 0;
   const { data, error } = await sb
     .from("locations")
     .select(
@@ -86,6 +94,7 @@ export default async function LocationsPage() {
       )}
 
       <ProposteAgente proposte={proposte} meId={me.id} />
+      {agenteAttivo && <IndicazioniAgente tipo="location" indicazioni={indicazioni} />}
 
       <LocationsClient rows={rows} />
     </div>

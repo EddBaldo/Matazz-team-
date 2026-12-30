@@ -1,13 +1,21 @@
 import { createServerClient } from "@/lib/supabase/server";
 import { requireCurrentIdentity } from "@/lib/auth/identity";
-import { caricaProposte } from "@/lib/agente";
+import { caricaIndicazioni, caricaProposte, ultimoGiro } from "@/lib/agente";
+import { IndicazioniAgente } from "../_components/IndicazioniAgente";
 import { ProposteAgente } from "../_components/ProposteAgente";
 import { ScoutingSponsorClient } from "./_components/ScoutingSponsorClient";
 import type { SponsorRow } from "./_components/ScoutingSponsorClient";
 
 export default async function SponsorPage() {
   const sb = createServerClient();
-  const [me, proposte] = await Promise.all([requireCurrentIdentity(), caricaProposte("sponsor")]);
+  const [me, proposte, indicazioni, giro] = await Promise.all([
+    requireCurrentIdentity(),
+    caricaProposte("sponsor"),
+    caricaIndicazioni("sponsor"),
+    ultimoGiro("sponsor"),
+  ]);
+  // Il riquadro compare solo quando l'agente ha già fatto almeno un giro
+  const agenteAttivo = proposte.length > 0 || giro.giro !== null || indicazioni.length > 0;
   const { data, error } = await sb
     .from("sponsor")
     .select(
@@ -48,6 +56,7 @@ export default async function SponsorPage() {
       )}
 
       <ProposteAgente proposte={proposte} meId={me.id} />
+      {agenteAttivo && <IndicazioniAgente tipo="sponsor" indicazioni={indicazioni} />}
 
       <ScoutingSponsorClient rows={rows} />
     </div>

@@ -127,3 +127,25 @@ export async function chiediAgente(tabella: "sponsor" | "locations", id: string,
   rinfresca();
   return { ok: true };
 }
+
+export async function aggiungiIndicazione(tipo: "sponsor" | "location", testo: string): Promise<Esito> {
+  const me = await requireCurrentIdentity();
+  const t = testo.trim();
+  if (!t) return { ok: false, error: "Scrivi qualcosa." };
+  if (t.length > 600) return { ok: false, error: "Massimo 600 caratteri." };
+  if (/\b[A-Z]{2}\d{2}(?: ?[0-9A-Z]{4}){3,7}/i.test(t)) return { ok: false, error: "Sembra un IBAN: non si salva." };
+  const sb = createServerClient();
+  const { error } = await sb.from("agente_indicazioni").insert({ tipo, testo: t, persona_id: me.id });
+  if (error) return { ok: false, error: "Non sono riuscito a salvarla. Riprova." };
+  rinfresca();
+  return { ok: true };
+}
+
+export async function togliIndicazione(id: string): Promise<Esito> {
+  await requireCurrentIdentity();
+  const sb = createServerClient();
+  const { error } = await sb.from("agente_indicazioni").update({ tolta_il: new Date().toISOString() }).eq("id", id);
+  if (error) return { ok: false, error: "Non sono riuscito a toglierla. Riprova." };
+  rinfresca();
+  return { ok: true };
+}
