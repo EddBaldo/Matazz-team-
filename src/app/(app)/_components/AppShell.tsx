@@ -17,8 +17,8 @@ type NavItem = { href: string; label: string };
 
 const NAV_LINKS: NavItem[] = [
   { href: "/eventi", label: "Eventi" },
-  { href: "/calendario", label: "Calendario" },
   { href: "/scouting", label: "Scouting" },
+  { href: "/calendario", label: "Calendario" },
   { href: "/conto", label: "Conto" },
   { href: "/inventario", label: "Inventario" },
 ];
