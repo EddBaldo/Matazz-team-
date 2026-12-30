@@ -31,16 +31,18 @@ function cifra(r: SponsorRow): string {
   return r.importo_nota ?? "—";
 }
 
-/** Solo date future: le scadenze passate non servono. Le note senza date ("in ogni momento") restano. */
-function scadenza(r: SponsorRow): { testo: string; vicina: boolean; manca: boolean } {
+/** Solo date future: le scadenze passate non servono. Le note con un anno passato si nascondono. */
+function scadenza(r: SponsorRow): { testo: string; nota: string | null; vicina: boolean; manca: boolean } {
   const oggi = new Date().toISOString().slice(0, 10);
+  const anno = Number(oggi.slice(0, 4));
+  const raw = r.scadenza_nota?.trim() || null;
+  const nota = raw && !(raw.match(/20\d\d/g) ?? []).some((y) => Number(y) < anno) ? raw : null;
   if (r.scadenza && r.scadenza >= oggi) {
     const giorni = (new Date(r.scadenza).getTime() - Date.now()) / 86400000;
-    return { testo: formatDateIT(r.scadenza), vicina: giorni <= 42, manca: false };
+    return { testo: formatDateIT(r.scadenza), nota, vicina: giorni <= 42, manca: false };
   }
-  const nota = r.scadenza_nota?.trim();
-  if (nota && !/\d{1,2}[./]\d{1,2}|20\d\d/.test(nota)) return { testo: nota, vicina: false, manca: false };
-  return { testo: "Date non trovate", vicina: false, manca: true };
+  if (nota) return { testo: nota, nota: null, vicina: false, manca: false };
+  return { testo: "Date non trovate", nota: null, vicina: false, manca: true };
 }
 
 /** Prima i più importanti, poi chi dà di più, poi in ordine alfabetico. */
@@ -246,10 +248,11 @@ export function ScoutingSponsorClient({ rows }: Props) {
                     <td className="px-4 py-3"><NomeConFrase r={r} /></td>
                     <td className="px-4 py-3">{tipoBadge(r)}</td>
                     <td className="px-4 py-3 text-right text-neutral-800 whitespace-nowrap">{cifra(r)}</td>
-                    <td className="px-4 py-3 text-neutral-800 max-w-[13rem]">
+                    <td className="px-4 py-3 text-neutral-800 max-w-[15rem]">
                       <span className={sc.vicina ? "inline-block px-2 py-0.5 rounded-full bg-red-100 text-red-800 font-medium" : sc.manca ? "text-neutral-600" : ""}>
                         {sc.testo}
                       </span>
+                      {sc.nota && <span className="block text-xs text-neutral-700 mt-1">{sc.nota}</span>}
                     </td>
                     <td className="px-4 py-3"><LinkCella r={r} /></td>
                     <td className="px-4 py-3">
